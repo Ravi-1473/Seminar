@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | Knowledge Summit 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --ink: #1a1a2e;
+            --paper: #faf9f6;
+            --accent: #e8443a;
+            --teal: #16697a;
+            --teal-light: #489fb5;
+            --muted: #6b7280;
+            --border: #e2e0db;
+            --card-bg: rgba(255,255,255,0.88);
+            --success: #22c55e;
+            --font-body: 'DM Sans', sans-serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(ellipse 80% 60% at 30% 20%, rgba(22,105,122,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 80% 70%, rgba(232,68,58,0.07) 0%, transparent 50%),
+                var(--paper);
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .attendance-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 56px 48px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.06);
+            text-align: center;
+            animation: fadeUp 0.7s ease-out;
+        }
+
+        .live-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+        .live-dot .dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        .attendance-card h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .attendance-card h1 span { color: var(--teal); }
+        .attendance-card > p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-bottom: 36px;
+        }
+
+        .field {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .field label .req { color: var(--accent); }
+        .field input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--ink);
+            background: #fff;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            outline: none;
+        }
+        .field input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(22,105,122,0.1);
+        }
+        .field input.error {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(232,68,58,0.1);
+        }
+        .field .error-msg {
+            font-size: 0.78rem;
+            color: var(--accent);
+            min-height: 18px;
+            margin-top: 4px;
+        }
+
+        .submit-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--teal);
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: background 0.3s, transform 0.15s, box-shadow 0.3s;
+            box-shadow: 0 4px 16px rgba(22,105,122,0.25);
+        }
+        .submit-btn:hover:not(:disabled) {
+            background: #12586a;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(22,105,122,0.35);
+        }
+        .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+        .submit-btn .spinner {
+            width: 20px; height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+        .submit-btn.loading .spinner { display: block; }
+        .submit-btn.loading .btn-label { display: none; }
+
+        /* Success state */
+        .success-state { display: none; }
+        .success-state.show { display: block; }
+        .success-icon {
+            width: 72px; height: 72px;
+            background: #f0fdf4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .success-icon svg { width: 36px; height: 36px; color: var(--success); }
+        .success-state h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .success-state p { color: var(--muted); font-size: 0.92rem; }
+
+        /* Inline alert box — works on all devices */
+        .alert-box {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-top: 16px;
+            text-align: left;
+            animation: alertPop 0.35s ease-out;
+        }
+        .alert-box.show { display: block; }
+        .alert-box.error {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .alert-box.success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .alert-box .alert-icon { margin-right: 6px; }
+
+        @keyframes alertPop {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes pulse { 0%,100%{ opacity:1;transform:scale(1);} 50%{ opacity:0.4;transform:scale(1.5);} }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 560px) {
+            .attendance-card { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="attendance-card">
+        <!-- Form State -->
+        <div id="formState">
+            <div class="live-dot"><span class="dot"></span> Seminar Live Now</div>
+            <h1>Mark <span>Attendance</span></h1>
+            <p>Please confirm your attendance by entering the details you used during registration.</p>
+
+            <form id="attendForm" novalidate>
+                <div class="field">
+                    <label>Full Name <span class="req">*</span></label>
+                    <input type="text" id="name" placeholder="As entered during registration" required>
+                    <div class="error-msg" id="nameErr"></div>
+                </div>
+                <div class="field">
+                    <label>Email Address <span class="req">*</span></label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                    <div class="error-msg" id="emailErr"></div>
+                </div>
+                <div class="alert-box" id="alertBox"></div>
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="spinner"></span>
+                    <span class="btn-label">Confirm Attendance</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Success State -->
+        <div class="success-state" id="successState">
+            <div class="success-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+            </div>
+            <h2>Attendance Confirmed!</h2>
+            <p>Thank you, <strong id="confirmedName"></strong>. Your attendance has been recorded. Your certificate will be emailed after the seminar concludes.</p>
+        </div>
+    </div>
+
+    <script>
+    // ══════════════════════════════════════════════
+    // CONFIGURATION — Replace with your Apps Script Web App URL
+    // ══════════════════════════════════════════════
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyG0007ExD330e-NMna2OeYg8nI_Ov4fuJ0rK2ngOy-BrcaukdlYUMEHYcAVOPPdvU2/exec';
+
+    document.getElementById('attendForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const nameEl = document.getElementById('name');
+        const emailEl = document.getElementById('email');
+        let ok = true;
+
+        if (!nameEl.value.trim()) {
+            document.getElementById('nameErr').textContent = 'Name is required';
+            nameEl.classList.add('error');
+            ok = false;
+        } else {
+            document.getElementById('nameErr').textContent = '';
+            nameEl.classList.remove('error');
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(emailEl.value.trim())) {
+            document.getElementById('emailErr').textContent = 'Enter a valid email';
+            emailEl.classList.add('error');
+            ok = false;
+        } else {
+            document.getElementById('emailErr').textContent = '';
+            emailEl.classList.remove('error');
+        }
+
+        if (!ok) return;
+
+        const btn = document.getElementById('submitBtn');
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        const name = nameEl.value.trim();
+        const email = emailEl.value.trim();
+
+        try {
+            // Step 1: Validate via GET request using JSONP (script tag)
+            const result = await validateAttendance(name, email);
+
+            if (result.status === 'error') {
+                // Clear any previous field errors
+                nameEl.classList.remove('error');
+                emailEl.classList.remove('error');
+                document.getElementById('nameErr').textContent = '';
+                document.getElementById('emailErr').textContent = '';
+
+                // Show specific error based on what's wrong
+                if (result.code === 'EMAIL_WRONG') {
+                    // Name is correct, email is wrong
+                    showToast('Your name is correct but the email address is wrong. Please enter the same email you used during registration.', 'error');
+                    emailEl.classList.add('error');
+                } else if (result.code === 'NAME_WRONG') {
+                    // Email is correct, name is wrong
+                    showToast('Your email is correct but the name does not match. Please enter your name exactly as used during registration.', 'error');
+                    nameEl.classList.add('error');
+                } else if (result.code === 'MISMATCH_PAIR') {
+                    // Both exist but belong to different registrations
+                    showToast('Your name and email do not match the same registration. Please make sure both fields match the details you used during registration.', 'error');
+                    nameEl.classList.add('error');
+                    emailEl.classList.add('error');
+                } else if (result.code === 'NOT_FOUND') {
+                    // Neither found
+                    showToast('No registration found with this name or email. Please check your details and try again.', 'error');
+                    nameEl.classList.add('error');
+                    emailEl.classList.add('error');
+                } else if (result.code === 'PAYMENT_PENDING') {
+                    showToast('Your payment has not been verified yet. Please wait for confirmation from the organizer.', 'error');
+                } else if (result.code === 'ALREADY_ATTENDED') {
+                    showToast('Your attendance is already recorded!', 'success');
+                    document.getElementById('formState').style.display = 'none';
+                    document.getElementById('confirmedName').textContent = name;
+                    document.getElementById('successState').classList.add('show');
+                } else {
+                    showToast('Something went wrong. Please try again.', 'error');
+                }
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                return;
+            }
+
+            // Step 2: Validation passed — now submit via iframe to mark attendance
+            await submitAttendance(name, email);
+
+            document.getElementById('formState').style.display = 'none';
+            document.getElementById('confirmedName').textContent = name;
+            document.getElementById('successState').classList.add('show');
+
+        } catch (err) {
+            console.error(err);
+            showToast('Network error. Please check your connection and try again.', 'error');
+        } finally {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+    });
+
+    // Validate attendance using JSONP (works from file:// and any origin)
+    function validateAttendance(name, email) {
+        return new Promise((resolve, reject) => {
+            const callbackName = 'attendCallback_' + Date.now();
+            const timeout = setTimeout(() => {
+                delete window[callbackName];
+                reject(new Error('Request timed out'));
+            }, 15000);
+
+            window[callbackName] = function(data) {
+                clearTimeout(timeout);
+                delete window[callbackName];
+                const script = document.getElementById(callbackName);
+                if (script) script.remove();
+                resolve(data);
+            };
+
+            const script = document.createElement('script');
+            script.id = callbackName;
+            const params = new URLSearchParams({
+                action: 'validateAttendance',
+                name: name,
+                email: email,
+                callback: callbackName
+            });
+            script.src = APPS_SCRIPT_URL + '?' + params.toString();
+            script.onerror = () => {
+                clearTimeout(timeout);
+                delete window[callbackName];
+                reject(new Error('Network error'));
+            };
+            document.body.appendChild(script);
+        });
+    }
+
+    // Submit attendance via iframe (actually marks it in the sheet)
+    function submitAttendance(name, email) {
+        return new Promise((resolve) => {
+            const iframe = document.createElement('iframe');
+            iframe.name = 'attend-iframe-' + Date.now();
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = APPS_SCRIPT_URL;
+            form.target = iframe.name;
+            form.style.display = 'none';
+
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'payload';
+            input.value = JSON.stringify({ action: 'attendance', name, email });
+            form.appendChild(input);
+
+            document.body.appendChild(form);
+
+            iframe.onload = () => {
+                setTimeout(() => {
+                    document.body.removeChild(iframe);
+                    document.body.removeChild(form);
+                }, 500);
+                resolve();
+            };
+
+            setTimeout(() => resolve(), 15000);
+            form.submit();
+        });
+    }
+
+    function showToast(msg, type) {
+        const alertBox = document.getElementById('alertBox');
+        const icon = type === 'error' ? '⚠️' : '✅';
+        alertBox.innerHTML = '<span class="alert-icon">' + icon + '</span> ' + msg;
+        alertBox.className = 'alert-box ' + type + ' show';
+
+        // Scroll alert into view on mobile
+        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Auto-hide after 8 seconds
+        setTimeout(() => {
+            alertBox.classList.remove('show');
+        }, 8000);
+    }
+    </script>
+</body>
+</html>
